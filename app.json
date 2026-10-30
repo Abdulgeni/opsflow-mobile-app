@@ -11,13 +11,20 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.anonymous.opsflowmobile"
+      "package": "com.anonymous.opsflowmobile",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "bundler": "metro"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "color": "#C5A059"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

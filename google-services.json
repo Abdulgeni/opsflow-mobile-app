@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "569586207342",
+    "project_id": "opsflow-7b703",
+    "storage_bucket": "opsflow-7b703.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569586207342:android:26660bc0a30256d747747f",
+        "android_client_info": {
+          "package_name": "com.anonymous.opsflowmobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC2EkAWZWHgGvuvwRoyoyhL-lQ09ZIfvwo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
