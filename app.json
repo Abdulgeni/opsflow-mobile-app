@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "opsflow-mobile",
+    "name": "OpsFlow",
     "slug": "opsflow-mobile",
     "scheme": "opsflow",
     "version": "1.0.0",
@@ -12,7 +12,11 @@
     },
     "android": {
       "package": "com.anonymous.opsflowmobile",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#1A1A1A"
+      }
     },
     "web": {
       "bundler": "metro"
@@ -24,6 +28,15 @@
         {
           "color": "#C5A059"
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#1A1A1A"
+        }
       ]
     ],
     "experiments": {
@@ -33,6 +46,7 @@
       "eas": {
         "projectId": "ce33a320-2064-426d-94ed-756ef8f7ba95"
       }
-    }
+    },
+    "icon": "./assets/images/icon.png"
   }
 }

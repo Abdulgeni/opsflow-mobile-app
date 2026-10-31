@@ -13,6 +13,7 @@ export interface Stage {
 }
 
 export interface Workflow {
+  rejected?: boolean;
   id: string;
   title: string;
   stages: RawStage[];

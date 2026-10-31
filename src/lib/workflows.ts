@@ -2,7 +2,7 @@ import { api } from "./api";
 import type { Role } from "./storage";
 import type { RawStage, Stage, Workflow, WorkflowComment, WorkflowDetail, WorkflowTransition } from "./types";
 
-type StageInfo = Pick<Workflow, "stages" | "currentStageIndex">;
+type StageInfo = Pick<Workflow, "stages" | "currentStageIndex" | "rejected">;
 
 export const roleLabel = (r: string) => r.charAt(0) + r.slice(1).toLowerCase();
 
@@ -16,7 +16,7 @@ export const currentStageOf = (wf: StageInfo): Stage | undefined =>
 export const isFinalStage = (wf: StageInfo) => wf.currentStageIndex >= wf.stages.length - 1;
 
 export function canActOnCurrentStage(wf: StageInfo, role?: Role): boolean {
-  if (!role || isFinalStage(wf)) return false;
+  if (!role || wf.rejected || isFinalStage(wf)) return false;
   const stage = currentStageOf(wf);
   if (!stage) return false;
   return role === "ADMIN" || role === stage.role;
