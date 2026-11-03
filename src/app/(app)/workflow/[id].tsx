@@ -7,8 +7,9 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  advanceWorkflow, canActOnCurrentStage, currentStageOf, fetchWorkflow, isFinalStage,
-  normalizeStages, postWorkflowComment, rejectionOf, rejectWorkflow, roleLabel,
+  advanceWorkflow, canActOnCurrentStage, canReopen, currentStageOf, fetchWorkflow,
+  isFinalStage, normalizeStages, postWorkflowComment, rejectionOf, reopenWorkflow,
+  rejectWorkflow, roleLabel,
 } from "@/lib/workflows";
 import { mergeComment, useWorkflowLive } from "@/lib/live";
 import { useAuth } from "@/lib/auth";
@@ -34,8 +35,11 @@ export default function WorkflowDetailScreen() {
   });
 
   const decide = useMutation({
-    mutationFn: ({ kind, note }: { kind: Decision; note: string }) =>
-      kind === "approve" ? advanceWorkflow(id, note || undefined) : rejectWorkflow(id, note),
+    mutationFn: ({ kind, note }: { kind: Decision; note: string }) => {
+      if (kind === "approve") return advanceWorkflow(id, note || undefined);
+      if (kind === "reject") return rejectWorkflow(id, note);
+      return reopenWorkflow(id, note);
+    },
     onError: (e: Error) => Alert.alert("Action failed", e.message),
     onSettled: () => {
       setDecision(null);
@@ -80,20 +84,21 @@ export default function WorkflowDetailScreen() {
   const complete = isFinalStage(wf);
   const rejection = rejectionOf(wf);
   const canAct = canActOnCurrentStage(wf, user?.role);
+  const reopenable = canReopen(wf, user?.role);
 
   let tone: Tone = "neutral";
   let bannerText = "";
   if (rejection) {
     tone = "danger";
-    bannerText = `Rejected by ${rejection.actor.name}${rejection.comment ? ` — “${rejection.comment}”` : ""}`;
+    bannerText = `Rejected by ${rejection.actor.name}${rejection.comment ? ` — "${rejection.comment}"` : ""}`;
   } else if (complete) {
     tone = "positive";
     bannerText = "This workflow is complete.";
   } else if (canAct) {
     tone = "warning";
-    bannerText = `It's your turn: “${current?.name}”`;
+    bannerText = `It's your turn: "${current?.name}"`;
   } else if (current) {
-    bannerText = `Waiting on ${roleLabel(current.role)} approval at “${current.name}”`;
+    bannerText = `Waiting on ${roleLabel(current.role)} approval at "${current.name}"`;
   }
 
   const canSend = draft.trim().length > 0 && !post.isPending;
@@ -101,7 +106,6 @@ export default function WorkflowDetailScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "android" ? "height" : undefined}>
       <Stack.Screen options={{ title: "Workflow" }} />
-
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -132,7 +136,7 @@ export default function WorkflowDetailScreen() {
               <View key={t.id} style={[styles.logRow, i > 0 && styles.divider]}>
                 <Text style={styles.logTitle}>{t.fromStage} → {t.toStage}</Text>
                 <Text style={styles.small}>{t.actor.name} · {new Date(t.createdAt).toLocaleString()}</Text>
-                {t.comment ? <Text style={styles.quote}>“{t.comment}”</Text> : null}
+                {t.comment ? <Text style={styles.quote}>"{t.comment}"</Text> : null}
               </View>
             ))
           )}
@@ -189,6 +193,14 @@ export default function WorkflowDetailScreen() {
           </Pressable>
           <Pressable style={[styles.footerBtn, styles.approveBtn]} onPress={() => setDecision("approve")}>
             <Text style={styles.approveText}>Approve</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {reopenable && (
+        <View style={[styles.footerBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <Pressable style={[styles.footerBtn, styles.approveBtn]} onPress={() => setDecision("reopen")}>
+            <Text style={styles.approveText}>Reopen workflow</Text>
           </Pressable>
         </View>
       )}

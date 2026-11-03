@@ -70,7 +70,7 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  splash: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.charcoal, alignItems: "center", justifyContent: "center" },
+  splash: { ...StyleSheet.absoluteFill, backgroundColor: colors.charcoal, alignItems: "center", justifyContent: "center" },
   errorScreen: { flex: 1, backgroundColor: colors.ivory, alignItems: "center", justifyContent: "center", padding: 28 },
   errorTitle: { fontFamily: serif, fontSize: 22, fontWeight: "700", color: colors.ink },
   errorBody: { color: colors.muted, textAlign: "center", marginTop: 8, marginBottom: 20 },

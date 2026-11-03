@@ -1,22 +1,14 @@
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AppNotification, fetchNotifications, markAllNotificationsRead,
   markNotificationRead, notificationRoute,
 } from "@/lib/notifications";
 import { colors } from "@/constants/theme";
+import { timeAgo } from "@/lib/format";
 
-function timeAgo(iso: string) {
-  const seconds = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-  if (seconds < 60) return "just now";
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return days < 7 ? `${days}d ago` : new Date(iso).toLocaleDateString();
-}
+
 
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -90,7 +82,7 @@ export default function NotificationsScreen() {
               style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
               onPress={() => {
                 if (!item.isRead) markRead.mutate(item.id);
-                if (route) router.push(route);
+                if (route) router.push(route as Href);
               }}
             >
               <View style={[styles.dot, item.isRead && { backgroundColor: "transparent" }]} />
